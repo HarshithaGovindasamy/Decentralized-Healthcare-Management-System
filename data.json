@@ -1,0 +1,19 @@
+{
+    "patients": [
+        {
+            "name": "Jane Doe",
+            "age": "35",
+            "password": "pass"
+        },
+        {
+            "name": "John Smith",
+            "age": "45",
+            "password": "pass"
+        }
+    ],
+    "doctors": [
+        {"name": "Dr. Aisha", "specialization": "Cardiology", "password": "doc"},
+        {"name": "Dr. Karan", "specialization": "Pediatrics", "password": "doc"},
+        {"name": "Dr. Neha", "specialization": "Neurology", "password": "doc"}
+    ]
+}

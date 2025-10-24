@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .container { max-width: 1000px; margin: 50px auto; padding: 20px; background: rgba(255, 255, 255, 0.95); border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .record-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .record-table th, .record-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .record-table th { background-color: var(--primary); color: white; }
+        .success { color: #28a745; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Welcome, {{ patient.name }} (Age: {{ patient.age }})</h2>
+        <p>This is your personal, secure ledger view. **SDG 3 (Good Health)** is ensured by having a reliable, unchangeable record of your history.</p>
+
+        <h3>My Health Record History ({{ records|length }} Entries)</h3>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash-messages success">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% if records %}
+        <table class="record-table">
+            <thead>
+                <tr>
+                    <th>Block #</th>
+                    <th>Type</th>
+                    <th>Details</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for record in records %}
+                <tr>
+                    <td>{{ record.block_index }}</td>
+                    <td><span class="success">{{ record.type }}</span></td>
+                    <td>{{ record.details }}</td>
+                    <td>{{ record.timestamp }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No medical records found on your decentralized ledger yet. Start by logging in the Doctor Portal to add a record!</p>
+        {% endif %}
+        
+        <div class="button-container" style="text-align: right; margin-top: 30px;">
+            <a href="/" class="main-button" style="background: #e74c3c;">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

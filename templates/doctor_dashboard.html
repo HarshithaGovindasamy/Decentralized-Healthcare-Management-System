@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .container { max-width: 1200px; margin: 50px auto; padding: 20px; background: rgba(255, 255, 255, 0.95); border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+        .integrity-check { padding: 10px; margin-bottom: 20px; border-radius: 8px; font-weight: 600; }
+        .valid { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .invalid { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .ledger-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9em; }
+        .ledger-table th, .ledger-table td { border: 1px solid #eee; padding: 10px; text-align: left; vertical-align: top; word-break: break-all; }
+        .ledger-table th { background-color: #f0f0f0; }
+        .mini-form label { display: block; margin-top: 10px; }
+        .flash-messages { margin: 15px 0; padding: 10px; border-radius: 5px; background-color: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if doctor_name %}
+            <h2>Welcome, {{ doctor_name }}</h2>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <ul class="flash-messages">
+                        {% for message in messages %}
+                            <li>{{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+
+            <div class="integrity-check {% if is_valid %}valid{% else %}invalid{% endif %}">
+                **Blockchain Integrity Check:** The ledger is currently **{{ 'VALID' if is_valid else 'INVALID (TAMPERED)' }}**. 
+                (SDG 16: Ensuring institutional trust through verification.)
+            </div>
+            
+            <!-- Record Addition Form -->
+            <div class="card mini-form" style="width: 100%; margin-bottom: 30px;">
+                <h3>Add New Medical Record</h3>
+                <form action="{{ url_for('add_record') }}" method="POST">
+                    <input type="hidden" name="doctor_name" value="{{ doctor_name }}">
+                    <label for="patient_name">Select Patient:</label>
+                    <select id="patient_name" name="patient_name" required>
+                        <option value="">-- Select Patient --</option>
+                        {% for p in patients %}
+                            <option value="{{ p.name }}">{{ p.name }} (Age: {{ p.age }})</option>
+                        {% endfor %}
+                    </select><br>
+
+                    <label for="diagnosis">Diagnosis:</label>
+                    <input type="text" id="diagnosis" name="diagnosis" required><br>
+
+                    <label for="treatment">Treatment:</label>
+                    <input type="text" id="treatment" name="treatment" required><br>
+                    
+                    <button type="submit" style="margin-top: 15px;">Seal Record to Blockchain</button>
+                </form>
+            </div>
+            
+            <!-- Full Blockchain View (Transparency) -->
+            <h3>Full Decentralized Ledger ({{ chain|length }} Blocks)</h3>
+            <p>This transparent view allows verification of all data and timestamps. This addresses **SDG 16** by ensuring all institutional transactions are visible and auditable.</p>
+            <table class="ledger-table">
+                <thead>
+                    <tr>
+                        <th>Index</th>
+                        <th>Timestamp</th>
+                        <th>Records (Patient Data)</th>
+                        <th>PoW / Previous Hash</th>
+                        <th>Block Hash</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for block in chain %}
+                    <tr>
+                        <td>{{ block.index }}</td>
+                        <td>{{ block.timestamp }}</td>
+                        <td>
+                            {% for record in block.records %}
+                                <strong>{{ record.patient_name }} ({{ record.type }})</strong>: {{ record.details }}<br>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            **PoW:** {{ block.proof }}<br>
+                            **Prev. Hash:** {{ block.previous_hash }}
+                        </td>
+                        <td><small>{{ block.hash }}</small></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="button-container" style="text-align: right; margin-top: 30px;">
+                <a href="/" class="main-button" style="background: #e74c3c;">Logout</a>
+            </div>
+
+        {% else %}
+            <!-- Doctor Login Form -->
+            <div class="form-container card">
+                <h2>Doctor Portal Login</h2>
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <ul class="flash-messages error">
+                            {% for message in messages %}
+                                <li>{{ message }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                {% endwith %}
+                <form method="POST">
+                    <label>Enter Doctor Name (e.g., Dr. Aisha or doctor):</label>
+                    <input type="text" name="name" required>
+                    <button type="submit">Login</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
